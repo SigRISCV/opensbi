@@ -742,6 +742,11 @@
 #define CSR_DSCRATCH0			0x7b2
 #define CSR_DSCRATCH1			0x7b3
 
+#ifdef SIGRISCV
+#define CSR_MKEYL			0x7f0
+#define CSR_MKEYH			0x7f1
+#endif
+
 /* Machine Indirect Register Alias */
 #define CSR_MISELECT			0x350
 #define CSR_MIREG			0x351

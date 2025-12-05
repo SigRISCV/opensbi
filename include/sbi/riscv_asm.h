@@ -209,6 +209,19 @@ int misa_xlen(void);
 /* Get RISC-V ISA string representation */
 void misa_string(int xlen, char *out, unsigned int out_sz);
 
+#ifdef SIGRISCV
+#define ls(rd, imm, rs1) \
+	__asm__ __volatile__("ls %0, %1(%2)" \
+			     : "=r"(rd) \
+			     : "i"(imm), "r"(rs1) \
+			     : "memory")
+#define ss(rs2, imm, rs1) \
+	__asm__ __volatile__("ss %0, %1(%2)" \
+			     : \
+			     : "r"(rs2), "i"(imm), "r"(rs1) \
+			     : "memory")
+#endif /* SIGRISCV */
+
 /* Disable pmp entry at a given index */
 int pmp_disable(unsigned int n);
 
