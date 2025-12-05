@@ -23,6 +23,9 @@
 #include <sbi/sbi_string.h>
 #include <sbi/sbi_trap.h>
 #include <sbi/sbi_hfence.h>
+#ifdef SIGRISCV
+#include <sbi/sigriscv_mkey.h>
+#endif
 
 extern void __sbi_expected_trap(void);
 extern void __sbi_expected_trap_hext(void);
@@ -1040,6 +1043,13 @@ int sbi_hart_init(struct sbi_scratch *scratch, bool cold_boot)
 	rc = delegate_traps(scratch);
 	if (rc)
 		return rc;
+
+#ifdef SIGRISCV
+	/* Initialize M-key for SigRISCV (only on cold boot) */
+	if (cold_boot) {
+		mkey_init();
+	}
+#endif
 
 	return sbi_hart_reinit(scratch);
 }
