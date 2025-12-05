@@ -19,6 +19,10 @@ else
 firmware-genflags-y += -DFW_TEXT_START=0x0
 endif
 
+ifdef SIGRISCV
+firmware-genflags-y += -DSIGRISCV
+endif
+
 ifdef FW_FDT_PATH
 firmware-genflags-y += -DFW_FDT_PATH=\"$(FW_FDT_PATH)\"
 ifdef FW_FDT_PADDING
