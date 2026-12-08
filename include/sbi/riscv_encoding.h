@@ -742,6 +742,11 @@
 #define CSR_DSCRATCH0			0x7b2
 #define CSR_DSCRATCH1			0x7b3
 
+#ifdef CRYPDOM
+#define CSR_MKEYL			0x7f0
+#define CSR_MKEYH			0x7f1
+#endif
+
 /* Machine Indirect Register Alias */
 #define CSR_MISELECT			0x350
 #define CSR_MIREG			0x351
@@ -840,6 +845,9 @@
 #define CAUSE_LOAD_GUEST_PAGE_FAULT	0x15
 #define CAUSE_VIRTUAL_INST_FAULT	0x16
 #define CAUSE_STORE_GUEST_PAGE_FAULT	0x17
+#ifdef CRYPDOM
+#define CAUSE_CRYPDOM_FAULT		0x18
+#endif
 
 /* Common defines for all smstateen */
 #define SMSTATEEN_MAX_COUNT		4

@@ -23,6 +23,9 @@
 #include <sbi/sbi_string.h>
 #include <sbi/sbi_trap.h>
 #include <sbi/sbi_hfence.h>
+#ifdef CRYPDOM
+#include <sbi/crypdom_mkey.h>
+#endif
 
 extern void __sbi_expected_trap(void);
 extern void __sbi_expected_trap_hext(void);
@@ -243,6 +246,10 @@ static int delegate_traps(struct sbi_scratch *scratch)
 		exceptions |= (1U << CAUSE_VIRTUAL_INST_FAULT);
 		exceptions |= (1U << CAUSE_STORE_GUEST_PAGE_FAULT);
 	}
+
+#ifdef CRYPDOM
+	exceptions |= (1UL << CAUSE_CRYPDOM_FAULT);
+#endif
 
 	csr_write(CSR_MIDELEG, interrupts);
 	csr_write(CSR_MEDELEG, exceptions);
@@ -1040,6 +1047,12 @@ int sbi_hart_init(struct sbi_scratch *scratch, bool cold_boot)
 	rc = delegate_traps(scratch);
 	if (rc)
 		return rc;
+
+#ifdef CRYPDOM
+	if (cold_boot) {
+		crypdom_mkey_init();
+	}
+#endif
 
 	return sbi_hart_reinit(scratch);
 }
