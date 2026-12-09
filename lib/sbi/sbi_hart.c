@@ -1049,9 +1049,7 @@ int sbi_hart_init(struct sbi_scratch *scratch, bool cold_boot)
 		return rc;
 
 #ifdef CRYPDOM
-	if (cold_boot) {
-		crypdom_mkey_init();
-	}
+	crypdom_mkey_init(cold_boot);
 #endif
 
 	return sbi_hart_reinit(scratch);

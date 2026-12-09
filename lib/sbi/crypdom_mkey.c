@@ -23,11 +23,21 @@ static unsigned long crypdom_read_entropy(void)
 	return mix;
 }
 
-void crypdom_mkey_init(void)
+/* Stored in OpenSBI M-mode PMP-protected RW RAM so secondary harts load same MKEY */
+static unsigned long crypdom_boot_mkey_lo;
+static unsigned long crypdom_boot_mkey_hi;
+
+void crypdom_mkey_init(bool cold_boot)
 {
 	unsigned long __attribute__((aligned(8))) buf[2];
 	unsigned long *ptr = buf;
 	unsigned long init_lo, init_hi, ent_lo, ent_hi, key_lo, key_hi;
+
+	if (!cold_boot) {
+		csr_write(CSR_MKEYL, crypdom_boot_mkey_lo);
+		csr_write(CSR_MKEYH, crypdom_boot_mkey_hi);
+		return;
+	}
 
 	init_lo = crypdom_read_entropy();
 	init_hi = crypdom_read_entropy();
@@ -44,6 +54,9 @@ void crypdom_mkey_init(void)
 	__asm__ __volatile__("sd %0, 0(%1)" : : "r"(ent_hi), "r"(ptr) : "memory");
 	crypdom_lf_d0(key_hi, ptr);
 	csr_write(CSR_MKEYH, key_hi);
+
+	crypdom_boot_mkey_lo = key_lo;
+	crypdom_boot_mkey_hi = key_hi;
 
 	buf[0] = 0;
 	buf[1] = 0;
